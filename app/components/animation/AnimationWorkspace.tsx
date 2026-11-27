@@ -12,6 +12,7 @@ const control = "rounded-lg border border-white/15 bg-zinc-900 px-3 py-2 text-xs
 
 function FrameThumbnail({ frame, project, api, live }: { frame: AnimationFrame; project: AnimationProject; api: React.RefObject<EditorAPI | null>; live: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  
   useEffect(() => {
     const update = () => {
       const canvas = ref.current;
