@@ -4,6 +4,44 @@ import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faVolume, faXmark } from "@fortawesome/free-solid-svg-icons";
 const VIDEO_PLAYBACK_RATE = 0.75;
+const BACKGROUND_VIDEOS = [
+  "/back.mp4",
+  "/back2.mp4",
+  "/back3.mp4",
+  "/back4.mp4",
+  "/back5.mp4",
+  "/back6.mp4",
+  "/backup.mp4",
+  "/backup2.mp4",
+];
+const LAST_BACKGROUND_VIDEO_KEY = "lastBackgroundVideo";
+
+function chooseRandom<T>(items: readonly T[]): T {
+  if (items.length === 0) {
+    throw new Error("Cannot choose from an empty array.");
+  }
+
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function chooseNextBackgroundVideo() {
+  let lastVideo: string | null = null;
+  try {
+    lastVideo = window.localStorage.getItem(LAST_BACKGROUND_VIDEO_KEY);
+  } catch (error) {
+    console.error("Unable to read the previous background video from local storage.", error);
+  }
+
+  const candidates = BACKGROUND_VIDEOS.filter((video) => video !== lastVideo);
+  const nextVideo = chooseRandom(candidates);
+  try {
+    window.localStorage.setItem(LAST_BACKGROUND_VIDEO_KEY, nextVideo);
+  } catch (error) {
+    console.error("Unable to save the selected background video to local storage.", error);
+  }
+
+  return nextVideo;
+}
 
 function setVideoPlaybackRate(video: HTMLVideoElement) {
   video.defaultPlaybackRate = VIDEO_PLAYBACK_RATE;
@@ -33,6 +71,8 @@ export default function HomeScreen({
     const applyRate = () => setVideoPlaybackRate(video);
     applyRate();
     video.addEventListener("loadedmetadata", applyRate);
+    video.src = chooseNextBackgroundVideo();
+    video.load();
     return () => video.removeEventListener("loadedmetadata", applyRate);
   }, []);
 
@@ -60,7 +100,7 @@ export default function HomeScreen({
 
       <video
         ref={videoRef}
-        src="/back.mp4"
+        src="/back6.mp4"
         autoPlay
         muted={!soundEnabled}
         loop
